@@ -63,8 +63,13 @@ def main():
 
     best = release["best_completed_cohort_per_model_family"]
     results = [r"\begin{table*}[t]", r"\caption{Published v0.2 STRAT-50 results at uniform \texttt{p4\_normal} effort. One best completed protocol is shown per model family; protocol variants remain in the release artifact.}", r"\label{tab:results}", r"\centering", r"\footnotesize", r"\begin{tabular}{rlrrrr}", r"\toprule", "Rank & Cohort & Solved & Rate & Tokens & Requests " + row_end, r"\midrule"]
-    for rank,row in enumerate(best,1):
-        results.append(f"{rank} & {esc(row['label'])} & {row['solved']}/50 & {row['solve_rate']*100:.0f}\\% & {row['total_tokens']:,} & {row['requests']} " + row_end)
+    previous_solved = None
+    competition_rank = 0
+    for position,row in enumerate(best,1):
+        if row["solved"] != previous_solved:
+            competition_rank = position
+            previous_solved = row["solved"]
+        results.append(f"{competition_rank} & {esc(row['label'])} & {row['solved']}/50 & {row['solve_rate']*100:.0f}\\% & {row['total_tokens']:,} & {row['requests']} " + row_end)
     results += [r"\bottomrule", r"\end{tabular}", r"\end{table*}", ""]
     results += [r"\begin{table}[t]", r"\caption{Protocol effects measured on identical v0.2 tasks and budget.}", r"\label{tab:protocol}", r"\centering", r"\footnotesize", r"\begin{tabular}{lrr}", r"\toprule", "Model/protocol & Solved & Rate " + row_end, r"\midrule", "Kimi K3 Chat & 14/50 & 28\\% " + row_end, "Kimi K3 reasoning replay & 12/50 & 24\\% " + row_end, "Muse Spark Responses & 10/50 & 20\\% " + row_end, "Muse Spark Chat & 1/50 & 2\\% " + row_end, r"\bottomrule", r"\end{tabular}", r"\end{table}", ""]
 
