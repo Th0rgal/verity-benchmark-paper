@@ -102,9 +102,8 @@ reproduced. The current v0.3 suite contains 263 tasks across 41 cases; v0.3 is
 frozen but not yet scored. We report the published v0.2 comparison on one
 frozen, case-stratified 50-task panel at a uniform agent budget. The strongest
 cohort, GPT-5.6 Sol, solves 17/50 tasks (34\%). Kimi K3 solves 14/50 (28\%).
-Protocol choice is material: Muse Spark solves 10/50 through the Responses API
-but 1/50 through Chat Completions. No published cohort solves more than 34\%
-of the panel.
+The API changes the result. Muse Spark solves 10/50 with Responses and 1/50
+with Chat Completions. No published cohort solves more than 34\% of the panel.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -152,10 +151,9 @@ proofs. The protocol isolates tasks, checks theorem integrity, rejects proof
 placeholders, and accounts for axioms in CI. We trace the suite's growth from
 135 tasks in v0.1 to 240 in v0.2 and 263 across 41 cases in the frozen v0.3
 manifest. We report twelve completed v0.2 protocol cohorts on the same
-case-stratified 50-task panel and uniform \texttt{p4\_normal} budget. The
-results show both substantial model gaps and a large protocol effect: changing
-Muse Spark from Chat Completions to Responses changes its observed result from
-1/50 to 10/50 while task, budget, and verifier remain fixed.
+case-stratified 50-task panel and uniform \texttt{p4\_normal} budget. Model
+scores differ. Protocol scores do too. Muse Spark moves from 1/50 with Chat
+Completions to 10/50 with Responses on the same tasks and budget.
 
 \section{Related Work}
 
@@ -359,15 +357,10 @@ family-leading cohort reaches 35\% on this panel.
 \input{generated/result_figures.tex}
 \input{generated/result_tables.tex}
 
-The protocol ablations in Table~\ref{tab:protocol} show that transport is part
-of the evaluated system, not a cosmetic implementation detail. Kimi K3 scores
-14/50 through ordinary Chat Completions and 12/50 when
-\texttt{reasoning\_content} is replayed. Muse Spark 1.2 scores 10/50 through the
-Responses API with minimal reasoning, compared with 1/50 through Chat
-Completions. Tasks, panel, verifier, and nominal agent budget are unchanged;
-the state and reasoning semantics crossing the API boundary differ. Protocol
-lanes must therefore remain separate rather than being pooled under a model
-name.
+Table~\ref{tab:protocol} keeps the tasks and budget fixed. Kimi K3 scores 14/50
+with ordinary Chat Completions and 12/50 when \texttt{reasoning\_content} is
+replayed. Muse Spark 1.2 scores 10/50 with Responses and 1/50 with Chat
+Completions. We report these as separate cohorts.
 
 The v0.2 release contains twelve complete cohorts and verifier-backed archives.
 Some cohorts required multiple infrastructure-invalid attempts before obtaining
@@ -402,10 +395,9 @@ composition. v0.3 expands coverage but does not remove this imbalance.
 
 The model comparison should be read cautiously. The release artifacts record
 per-task traces, hashes, token totals, protocols, and run caveats. Providers
-expose different sampling and state-replay controls; v0.2 demonstrates that
-protocol choice alone can move observed performance substantially. Results
-therefore describe a model--protocol--harness cohort on a fixed panel, not a
-context-free ranking of model intelligence.
+expose different sampling and state-replay controls. In v0.2, changing Muse's
+API changes its score from 1/50 to 10/50. Each result describes one model,
+protocol, harness, and fixed panel. It is not a context-free ranking of models.
 
 \section{Conclusion}
 
@@ -415,10 +407,9 @@ independent verifier that rejects shortcuts. \toolname{} provides such a
 benchmark for \lean{} proofs of Ethereum contract correctness. The suite grew
 from 135 tasks in v0.1 to a frozen 263-task, 41-case v0.3 manifest. On the
 published v0.2 STRAT-50 comparison, the strongest cohort solves 17/50 tasks.
-The Muse Spark protocol ablation (10/50 Responses versus 1/50 Chat) also shows
-that transport and state semantics must be treated as benchmark provenance.
-The remaining gap and the published traces make the benchmark useful for
-measuring both proof-search progress and harness improvements.
+Muse Spark scores 10/50 with Responses and 1/50 with Chat. The API belongs in
+the result. The remaining gap and the published traces let us measure progress
+in both proof search and the harness.
 
 \ifanonymous
 \else
