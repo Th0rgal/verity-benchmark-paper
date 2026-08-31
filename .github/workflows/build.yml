@@ -17,8 +17,8 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: lfglabs-dev/ethereum-verification-benchmark
-          ref: v0.1
-          path: verity-benchmark
+          ref: e55a32204c659bce11a01ecaf78fcf4e1aa83518
+          path: ethereum-verification-benchmark
 
       - name: Install TeX
         run: |
