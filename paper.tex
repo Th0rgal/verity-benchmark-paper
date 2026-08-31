@@ -98,11 +98,13 @@ proof interface and a fixed verifier pipeline. Agents do not see the hidden
 reference proofs. The harness rejects \texttt{sorry}, \texttt{admit}, new
 axioms, theorem-statement edits, and unavailable imports. Version manifests
 record fingerprints for each task and execution context, so scores can be
-reproduced. We describe the benchmark design and the v0.1 release results. In
-complete runs, GPT-5.5 verifies 66 of 135 tasks, GLM 5.2 verifies 53, and Opus
-4.8 verifies 45. Other complete runs verify as few as 31 tasks. Even the best
-complete run solves less than half of the suite. A budget-scaling sidecar
-suggests that some failures depend on search effort as well as model choice.
+reproduced. The current v0.3 suite contains 263 tasks across 41 cases; v0.3 is
+frozen but not yet scored. We report the published v0.2 comparison on one
+frozen, case-stratified 50-task panel at a uniform agent budget. The strongest
+cohort, GPT-5.6 Sol, solves 17/50 tasks (34\%). Kimi K3 solves 14/50 (28\%).
+Protocol choice is material: Muse Spark solves 10/50 through the Responses API
+but 1/50 through Chat Completions. No published cohort solves more than 34\%
+of the panel.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -147,13 +149,13 @@ protocol invariants from Ethereum systems.
 
 This paper contributes a benchmark protocol for AI-generated smart contract
 proofs. The protocol isolates tasks, checks theorem integrity, rejects proof
-placeholders, and accounts for axioms in CI. It also describes the v0.1 suite:
-\BenchmarkTaskCount{} tasks across \BenchmarkCaseCount{} cases and
-\BenchmarkFamilyCount{} protocol families. The suite mainly covers accounting,
-solvency, storage effects, and linked-list ownership structures. We report the
-v0.1 result artifacts. The best complete run solves 49\% of tasks. Per-task
-outcomes show stronger results on local arithmetic and storage obligations than
-on longer invariant chains and cross-state reasoning.
+placeholders, and accounts for axioms in CI. We trace the suite's growth from
+135 tasks in v0.1 to 240 in v0.2 and 263 across 41 cases in the frozen v0.3
+manifest. We report twelve completed v0.2 protocol cohorts on the same
+case-stratified 50-task panel and uniform \texttt{p4\_normal} budget. The
+results show both substantial model gaps and a large protocol effect: changing
+Muse Spark from Chat Completions to Responses changes its observed result from
+1/50 to 10/50 while task, budget, and verifier remain fixed.
 
 \section{Related Work}
 
@@ -296,12 +298,15 @@ storage updates with harder arithmetic and invariant-preservation tasks.
 
 The active difficulty distribution is \BenchmarkEasyTasks{} easy,
 \BenchmarkMediumTasks{} medium, \BenchmarkHardTasks{} hard, and
-\BenchmarkOtherDifficultyTasks{} other. Stronger areas include accounting
-conservation, local state preservation, guarded solvency, storage writes,
-access-control identity, and linked-list ownership structures. Thinner areas in
-v0.1 include deep reentrancy reasoning, oracle manipulation, governance,
-timelock properties, liveness, cross-contract composition, cryptographic
-assumptions, and adversarial EVM behavior.
+\BenchmarkOtherDifficultyTasks{} other. From v0.2 to v0.3 the suite adds 23
+tasks and four cases without removing a task or changing the task/interface
+fingerprints of the 240 shared tasks. The additions cover Aragon OSx execution
+authorization, Enzyme Onyx dynamic-fee accounting, Hypernova payout safety, and
+Zama ERC-7984 upgradeable-token behavior. The suite remains strongest in
+accounting, state preservation, authorization, arithmetic, and protocol
+transition properties. It remains thinner in deep reentrancy, oracle
+manipulation, governance, cryptographic primitives, and multi-contract
+composition.
 
 \input{generated/suite_tables.tex}
 
@@ -331,52 +336,54 @@ remain visible without being ranked against complete-suite runs.
 
 \subsection{Metrics}
 
-The primary metric is verified tasks over total active tasks. Token counts are
-reported when providers expose them. They are secondary because provider
-settings and agent wrappers differ. The v0.1 release separates complete-suite
-runs from partial artifacts, so the
-headline comparison ranks only complete runs while retaining partial runs as
-diagnostic evidence.
+The primary metric is verified tasks over terminal verifier verdicts. The
+published v0.2 comparison uses STRAT-50: a frozen, seed-42 panel sampled from
+FULL-240 with all 37 cases represented. Every cohort uses \texttt{p4\_normal}
+(16 attempts and 120 tool calls). The reported percentage is the direct
+observed rate on those 50 tasks, not an unweighted estimate of FULL-240.
+Provider, authentication, transport, and runner failures are
+\texttt{INFRA\_INVALID}; they remain auditable but are excluded from model
+failure denominators. Protocol variants are separate cohorts. The primary table
+selects only the highest-scoring completed protocol per model family while the
+release preserves all twelve cohorts.
 
-\section{Preliminary Results}
+\section{Results}
 
-Table~\ref{tab:results} reports every complete-suite v0.1 run published in the
-release artifacts. GPT-5.5 verifies 66 of 135 tasks, the strongest complete
-score in the release. GLM 5.2 verifies 53 tasks, Opus 4.8 verifies 45,
-grok-build-0.1 verifies 41, MiniMax M3 verifies 38, and Kimi K2.7 verifies 31.
-No complete run crosses the halfway point. The spread matters: current agents
-do not fail uniformly. Still, the best result leaves 69 tasks unverified.
-The suite therefore measures partial progress without treating proof generation
-as solved.
+Table~\ref{tab:results} reports the best completed v0.2 protocol for each model
+family. GPT-5.6 Sol leads at 17/50 (34\%), followed by Kimi K3 Chat at 14/50
+(28\%). GPT-5.6 Terra and Muse Spark Responses each solve 10/50 (20\%). GPT-5.6
+Luna solves 9/50 (18\%). Claude Opus 5, GLM 5.3, and MiniMax M3 each solve 7/50
+(14\%), while Grok 4.6 Chat solves 2/50 (4\%). Thus no completed family-leading
+cohort solves more than one third of this panel.
 
 \input{generated/result_figures.tex}
 \input{generated/result_tables.tex}
 
-Table~\ref{tab:partial-results} reports the non-complete artifacts from the
-same v0.1 release. It includes partial and invalid runs. The most notable
-partial artifact is GPT-5.5 Pro, which verifies 35 of 54 attempted tasks. That
-is a high within-run rate, but it is not a complete-suite result and therefore
-should not be ranked against complete 135-task runs. Invalid zero-usage
-artifacts are retained in the release manifest because they document failed
-provider or scheduling attempts rather than proof capability.
+The protocol ablations in Table~\ref{tab:protocol} show that transport is part
+of the evaluated system, not a cosmetic implementation detail. Kimi K3 scores
+14/50 through ordinary Chat Completions and 12/50 when
+\texttt{reasoning\_content} is replayed. Muse Spark 1.2 scores 10/50 through the
+Responses API with minimal reasoning, compared with 1/50 through Chat
+Completions. Tasks, panel, verifier, and nominal agent budget are unchanged;
+the state and reasoning semantics crossing the API boundary differ. Protocol
+lanes must therefore remain separate rather than being pooled under a model
+name.
 
-The MiniMax budget-scaling sidecar in Figure~\ref{fig:minimax-budget} answers a
-different question from the leaderboard. It does not rerank models on the full
-benchmark. Instead, it selects a 50-task panel consisting of the 38 tasks solved
-by MiniMax M3 in the complete v0.1 run, topped up with 12 tasks solved by
-GPT-5.5 but not MiniMax, and reruns only the still-unsolved tasks at increasing
-budgets. On this selected panel, MiniMax reaches 48 of 50 tasks at the high
-budget profile, or 96\%. This indicates that some apparent model gaps are
-budget-sensitive. The experiment is reported as a sidecar because its adaptive
-cascade methodology is not the same as the complete-suite leaderboard.
+The v0.2 release contains twelve complete cohorts and verifier-backed archives.
+Some cohorts required multiple infrastructure-invalid attempts before obtaining
+50 terminal verdicts. Those attempts are retained in artifact metadata but are
+not counted as proof failures. The release records panel and manifest hashes,
+per-task traces, submitted proofs, verifier results, request counts, token
+usage, and checksums. v0.3 is deliberately not given a score here: its 263-task
+manifest and STRAT-50 panel are frozen, but no completed v0.3 cohort has been
+published.
 
-Manual inspection suggests that agents are strongest on local state updates,
-direct arithmetic equalities, and proofs where the needed lemmas are close to
-the target theorem. Failures often involve larger invariant chains. They also
-involve non-obvious arithmetic normalization, stateful reasoning across several
-fields, or finding the right helper lemma. This aligns with the suite
-composition. Local accounting and storage obligations are better represented and
-currently easier. Compositional protocol reasoning remains a future target.
+Manual inspection of published traces suggests that agents are strongest on
+local state updates, direct arithmetic equalities, and targets with nearby
+helper lemmas. Failures often involve longer invariant chains, non-obvious
+arithmetic normalization, multi-field state reasoning, or locating the right
+lemma. These observations remain qualitative; the release archives support a
+future controlled failure-taxonomy analysis.
 
 \section{Discussion and Limitations}
 
@@ -387,36 +394,38 @@ bytecode. Those are separate assurance problems. The benchmark is therefore best
 understood as one layer of an AI-assisted verification stack: once engineers
 choose the property and formal model, can an agent discharge the proof?
 
-The v0.1 suite is also incomplete as a representation of Ethereum security.
-It covers accounting, storage, access control, and solvency properties. It has
-less coverage of reentrancy, oracle manipulation, governance, L2 messaging,
-zero-knowledge protocol integration, cryptographic primitives, and
-multi-contract composition. The immediate roadmap is to expand these families
-while preserving the same verifier discipline and manifest-based comparability.
+The suite is also incomplete as a representation of Ethereum security. It
+covers accounting, storage, authorization, state transitions, and solvency
+properties more densely than reentrancy, oracle manipulation, governance, L2
+messaging, zero-knowledge integrations, cryptography, and multi-contract
+composition. v0.3 expands coverage but does not remove this imbalance.
 
 The model comparison should be read cautiously. The release artifacts record
-per-task traces and hashes. They also record token totals and run caveats.
-Providers expose different sampling controls and execution environments. For
-that reason, v0.1 reports verified-task counts rather than a universal ranking
-of models.
+per-task traces, hashes, token totals, protocols, and run caveats. Providers
+expose different sampling and state-replay controls; v0.2 demonstrates that
+protocol choice alone can move observed performance substantially. Results
+therefore describe a model--protocol--harness cohort on a fixed panel, not a
+context-free ranking of model intelligence.
 
 \section{Conclusion}
 
 AI agents can already discharge some proof obligations in formal smart contract
-verification, but the capability needs to be measured with complete,
-reproducible tasks that reject shortcut solutions. \toolname{} provides such a
-benchmark for \lean{} proofs of Ethereum contract correctness. Its v0.1 suite
-contains 135 tasks from 25 real or ecosystem-relevant cases, enforces
-no-placeholder proof rules, records compatibility fingerprints, and publishes
-per-model artifacts. The v0.1 results give a concrete baseline: the best
-complete run verifies 66 of 135 tasks. Several classes of protocol reasoning
-remain mostly unsolved.
+verification, but capability must be measured with reproducible tasks and an
+independent verifier that rejects shortcuts. \toolname{} provides such a
+benchmark for \lean{} proofs of Ethereum contract correctness. The suite grew
+from 135 tasks in v0.1 to a frozen 263-task, 41-case v0.3 manifest. On the
+published v0.2 STRAT-50 comparison, the strongest cohort solves 17/50 tasks.
+The Muse Spark protocol ablation (10/50 Responses versus 1/50 Chat) also shows
+that transport and state semantics must be treated as benchmark provenance.
+The remaining gap and the published traces make the benchmark useful for
+measuring both proof-search progress and harness improvements.
 
 \ifanonymous
 \else
 \section*{Acknowledgment}
-The public benchmark repository is available at \artifactrepo. The v0.1 release
-artifacts were published on June 16, 2026.
+The public benchmark repository is available at \artifactrepo. The v0.2 release
+artifacts were published on August 15, 2026; the v0.3 manifest and STRAT-50 panel
+are frozen but not yet scored.
 \fi
 
 \bibliographystyle{IEEEtran}

@@ -1,6 +1,6 @@
 LATEXMK ?= latexmk
 PYTHON ?= python3
-BENCHMARK_DIR ?= ../verity-benchmark
+BENCHMARK_DIR ?= ../ethereum-verification-benchmark
 
 .PHONY: all tables anonymous author clean check
 
